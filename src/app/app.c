@@ -5564,7 +5564,8 @@ void APP_Tick(void)
 				s_cable_ms = gAppsUptimeMs;
 				s_cable_used = true;
 			}
-			MON_Feed(mb, mn);           /* monitor commands first, then CHIRP sees the same bytes */
+			if (!SERIAL_Claimed())      /* an app's session (a KISS TNC, a terminal) carries any text: not commands */
+				MON_Feed(mb, mn);       /* monitor commands first, then CHIRP sees the same bytes */
 			for (int more = 0; (UPD_Busy() || REMSET_Busy()) && mn > 0 && more < 64; more++) {
 				mn = UART_Receive(mb, sizeof mb, 0);
 				MON_Feed(mb, mn);
